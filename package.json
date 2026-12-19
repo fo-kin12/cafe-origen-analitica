@@ -4,7 +4,8 @@
   "description": "Motor de analítica de ventas de Café Origen (Algoritmia 2 · Semana 1 · Riwi)",
   "main": "src/analitica.js",
   "scripts": {
-    "explorar": "node src/explorar.js"
+    "explorar": "node src/explorar.js",
+    "indicadores": "node pruebas/indicadores.js"
   },
   "license": "MIT"
 }

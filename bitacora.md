@@ -30,3 +30,94 @@ Valor de una venta = `cantidad × precio` (no viene en los datos: se calcula).
 | 3 | Clientes repetidos: C01 compra 3 veces, C02 y C03 dos veces | ids 1, 4, 11 · 2, 7 · 3, 9 | No es un error, pero significa que **ventas ≠ clientes**: 12 ventas y solo 8 clientes distintos. Cualquier indicador "por cliente" debe agrupar por `cliente` |
 | 4 | El mismo producto tiene un solo precio en toda la muestra, pero el precio viaja en cada venta | todas | Se usa siempre el `precio` de la venta (no un catálogo), porque los precios pueden cambiar en el tiempo |
 | 5 | Arreglo vacío (por ejemplo, un día sin ventas) | — | Cada función debe definir qué devuelve con `[]` sin fallar (se documenta en el MiniReto 2) |
+
+## MiniReto 2 · Los números del día: recorrer, filtrar y acumular
+
+### Plan en pseudocódigo (antes de programar)
+
+```
+valorVenta(venta):            devolver venta.cantidad * venta.precio
+
+totalVendido(ventas):         [acumulador]
+  total ← 0
+  para cada venta en ventas: total ← total + valorVenta(venta)
+  devolver total
+
+unidadesVendidas(ventas):     [acumulador]
+  unidades ← 0
+  para cada venta: unidades ← unidades + venta.cantidad
+  devolver unidades
+
+ventaMayor(ventas):           [máximo]
+  mayor ← nulo                       (no hay "mayor" hasta ver la primera venta)
+  para cada venta:
+    si mayor es nulo o valorVenta(venta) > valorVenta(mayor): mayor ← venta
+  devolver mayor                     (el registro completo, o nulo si no hay ventas)
+
+ticketPromedio(ventas):       [acumulador + contador con condición]
+  total ← 0 ; validas ← 0
+  para cada venta:
+    si venta.cantidad > 0: total ← total + valorVenta(venta) ; validas ← validas + 1
+  si validas = 0: devolver 0         (evita 0/0 = NaN)
+  devolver total / validas
+
+ventasPorCiudad(ventas, ciudad):   [acumulador con filtro]
+  buscada ← normalizar(ciudad)       (trim + minúsculas)
+  total ← 0
+  para cada venta:
+    si normalizar(venta.ciudad) = buscada: total ← total + valorVenta(venta)
+  devolver total
+```
+
+### Decisiones con el arreglo vacío
+
+| Función | `[]` devuelve | Por qué |
+|---|---|---|
+| `totalVendido` | `0` | No se vendió nada |
+| `unidadesVendidas` | `0` | No salió ninguna unidad |
+| `ventaMayor` | `null` | No existe un registro que devolver; inventar uno sería engañoso |
+| `ticketPromedio` | `0` | Dividir entre 0 ventas daría `NaN`; se devuelve 0 y el reporte lo muestra como "sin ventas" |
+| `ventasPorCiudad` | `0` | No hay ventas en ninguna ciudad |
+
+### Traza 1 · `ventasPorCiudad(ventas, "Medellín")`
+
+buscada = "medellín"
+
+| id | ciudad | normalizada | ¿coincide? | valor | total |
+|---|---|---|---|---|---|
+| 1 | Medellín | medellín | sí | 84.000 | 84.000 |
+| 2 | Bogotá | bogotá | no | — | 84.000 |
+| 3 | Cali | cali | no | — | 84.000 |
+| 4 | Medellín | medellín | sí | 42.000 | 126.000 |
+| 5 | "medellín " | medellín | **sí** | 135.000 | 261.000 |
+| 6–10 | … | … | no | — | 261.000 |
+| 11 | Medellín | medellín | sí | 95.000 | **356.000** |
+| 12 | Bogotá | bogotá | no | — | 356.000 |
+
+Programa: `356000` ✅ (incluye la venta escrita "medellín ").
+
+### Traza 2 · `ventaMayor(ventas)`
+
+| id | valor | mayor hasta ahora |
+|---|---|---|
+| 1 | 84.000 | id 1 (84.000) |
+| 2 | 26.000 | id 1 |
+| 3 | 95.000 | id 3 (95.000) |
+| 4 | 42.000 | id 3 |
+| 5 | 135.000 | id 5 (135.000) |
+| 6 | 52.000 | id 5 |
+| 7 | 120.000 | id 5 |
+| 8 | 0 | id 5 |
+| 9 | 90.000 | id 5 |
+| 10 | 168.000 | **id 10 (168.000)** |
+| 11 | 95.000 | id 10 |
+| 12 | 78.000 | id 10 |
+
+Programa: registro id 10 ✅.
+
+### Resultados con la muestra
+
+- `totalVendido` = **$985.000** · `unidadesVendidas` = **21** · `ventaMayor` = id 10 ($168.000)
+- `ticketPromedio` = 985.000 / 11 ventas válidas = **$89.545,45**
+- Pruebas con muestra completa, un elemento y arreglo vacío: `node pruebas/indicadores.js`.
+- No se usan `map`, `filter` ni `reduce`: solo `for...of`.
