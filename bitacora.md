@@ -294,3 +294,59 @@ si, para cada factura del año, alguien leyera una por una todas las otras factu
 ventas se duplican, el trabajo no se duplica: se multiplica por cuatro. Con 16.000 ventas tarda un segundo,
 con 100.000 casi un minuto y con un millón tardaría más de una hora. El problema no es el computador sino
 la forma de buscar; se puede arreglar anotando los clientes ya vistos para no volver a buscarlos.
+
+## MiniReto 7 · Tiempo, memoria y cadenas de métodos
+
+### Las dos versiones
+
+- `totalCiudadCadena`: `map` (copia cada venta con la ciudad normalizada) → `filter` (solo la ciudad) →
+  `map` (valor de cada venta) → `reduce` (suma).
+- `totalCiudadUnaPasada`: un `for...of` que normaliza, compara y acumula en la misma vuelta.
+
+Con 10.000 ventas generadas las dos devuelven exactamente el mismo valor en las 6 ciudades (`node pruebas/memoria.js`).
+
+### Recorridos y arreglos intermedios
+
+| Versión | Recorridos | Arreglos nuevos | Tiempo | Espacio adicional |
+|---|---|---|---|---|
+| Cadena | 4: `map` sobre n, `filter` sobre n, `map` sobre k, `reduce` sobre k (k = ventas de la ciudad ≤ n). Peor caso 4n | 3: copia normalizada (n objetos nuevos), filtrado (k), valores (k) | **O(n)** | **O(n)** |
+| Una pasada | 1 sobre n | 0 | **O(n)** | **O(1)** (solo `total` y `buscada`) |
+
+La prueba lo comprueba con un `Proxy` que cuenta las llamadas: 4 recorridos y 3 arreglos intermedios.
+Medido con 100.000 ventas: cadena ≈ 20 ms por llamada, una pasada ≈ 4 ms.
+
+### ¿Por qué ambas son O(n) aunque una recorra cuatro veces?
+
+En el peor caso la cadena hace 4n pasos: O(4n). Big O describe **cómo crece** el trabajo, no cuánto es
+exactamente: si n se duplica, 4n también se duplica, igual que n. Las constantes multiplicativas no cambian
+la forma del crecimiento, por eso se eliminan: **O(4n) = O(n)**. Lo mismo pasa con O(n + k) cuando k ≤ n.
+La diferencia de 4 a 1 sí se nota en el reloj (≈5 veces más lento), pero ambas son lineales.
+
+### Complejidad espacial de las funciones del motor
+
+| Función | Espacio adicional | Por qué |
+|---|---|---|
+| `valorVenta`, `primeraVenta` | O(1) | sin estructuras nuevas |
+| `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio`, `ventasPorCiudad` | O(1) | uno o dos acumuladores; `ventaMayor` guarda una referencia, no una copia |
+| `totalVendidoM` | O(n) | `map` crea un arreglo de n valores antes del `reduce` |
+| `unidadesVendidasM`, `ventaMayorM` | O(1) | `reduce` directo, sin arreglo intermedio |
+| `ventasPorCiudadM`, `ticketPromedioM` | O(n) | `filter` crea un arreglo que, en el peor caso, tiene n ventas |
+| `totalPorCiudad` | O(c), c = ciudades distintas → **O(n)** en el peor caso | el diccionario tiene una clave por ciudad; si cada venta tuviera una ciudad distinta, tendría n claves |
+| `unidadesPorProducto`, `valorPorProducto` | O(p) → O(n) en el peor caso | una clave por producto |
+| `topProductosPorValor` | O(p) → O(n) en el peor caso | diccionario + arreglo de entradas + copia ordenada (todas de tamaño p) |
+| `ventasDelDia` | O(n) | `filter` devuelve un arreglo nuevo |
+| `resumenGeneral` | O(n) | usa `filter` para contar las válidas |
+| `clientesRecurrentes` (original) | O(r) → O(n) | arreglo `recurrentes` con hasta n/2 clientes |
+| `totalCiudadCadena` | O(n) | 3 arreglos intermedios |
+| `totalCiudadUnaPasada` | O(1) | solo acumuladores |
+
+### Decisión: ¿qué versión queda en el motor?
+
+Queda **`totalCiudadUnaPasada`** (exportada como `totalCiudad`).
+
+- *Recursos*: el motor correrá en un servidor del marketplace con memoria limitada. La cadena crea n objetos
+  copiados en el primer `map`; con un millón de ventas son un millón de objetos temporales que el recolector
+  de basura tiene que limpiar. La versión de una pasada usa memoria constante y es ≈5 veces más rápida.
+- *Legibilidad*: la cadena se lee como una receta y es muy clara, pero el ciclo de una pasada tiene 5 líneas y
+  sigue siendo fácil de entender. La pérdida de legibilidad es pequeña; la ganancia en recursos crece con los datos.
+- Las versiones con métodos (`...M`) se conservan porque sirven para demostrar que dan lo mismo (`verificar.js`).

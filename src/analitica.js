@@ -131,7 +131,30 @@ function clientesRecurrentes(ventas) {
   return recurrentes;
 }
 
+function totalCiudadCadena(ventas, ciudad) {
+  const buscada = normalizar(ciudad);
+  return ventas
+    .map((v) => ({ ...v, ciudad: normalizar(v.ciudad) }))
+    .filter((v) => v.ciudad === buscada)
+    .map((v) => valorVenta(v))
+    .reduce((suma, valor) => suma + valor, 0);
+}
+
+function totalCiudadUnaPasada(ventas, ciudad) {
+  const buscada = normalizar(ciudad);
+  let total = 0;
+  for (const v of ventas) {
+    if (normalizar(v.ciudad) === buscada) total += v.cantidad * v.precio;
+  }
+  return total;
+}
+
+const totalCiudad = totalCiudadUnaPasada;
+
 module.exports = {
+  totalCiudadCadena,
+  totalCiudadUnaPasada,
+  totalCiudad,
   clientesRecurrentes,
   ventasDelDia,
   resumenGeneral,

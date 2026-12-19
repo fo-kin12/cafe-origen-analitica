@@ -13,7 +13,8 @@
     "medir": "node src/medir.js",
     "generador": "node pruebas/generador.js",
     "medir:recurrentes": "node src/medirRecurrentes.js",
-    "recurrentes": "node pruebas/recurrentes.js"
+    "recurrentes": "node pruebas/recurrentes.js",
+    "memoria": "node pruebas/memoria.js"
   },
   "license": "MIT"
 }
