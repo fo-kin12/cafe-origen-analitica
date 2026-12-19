@@ -11,7 +11,9 @@
     "reporte": "node src/reporte.js",
     "depuracion": "node pruebas/depuracion.js",
     "medir": "node src/medir.js",
-    "generador": "node pruebas/generador.js"
+    "generador": "node pruebas/generador.js",
+    "medir:recurrentes": "node src/medirRecurrentes.js",
+    "recurrentes": "node pruebas/recurrentes.js"
   },
   "license": "MIT"
 }

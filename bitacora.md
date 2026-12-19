@@ -232,3 +232,65 @@ Factor de crecimiento en cada salto ×10 de n: `primeraVenta` ×1,0 y las otras 
 | `totalPorCiudad` | **O(n)** | un recorrido; leer/escribir una clave del objeto es O(1) en promedio | 2n operaciones → O(n) |
 
 Ninguna de estas funciones es O(n²): no hay ciclos anidados.
+
+## MiniReto 6 · El reporte que se volvió lento
+
+### Corrección
+
+`clientesRecurrentes(ventas)` con los 12 datos del Día 1 → `["C01", "C02", "C03"]` ✅ (`node pruebas/recurrentes.js`).
+
+### Traza con 5 ventas
+
+Clientes por posición: `[A, B, A, C, B]`. El ciclo externo toma `i` y el interno compara con todos los `j > i`.
+
+| i | compara con j = | comparaciones | coincidencias | recurrentes |
+|---|---|---|---|---|
+| 0 (A) | 1 (B), 2 (A ✓), 3 (C), 4 (B) | 4 | A=A en j=2 → push A | [A] |
+| 1 (B) | 2 (A), 3 (C), 4 (B ✓) | 3 | B=B en j=4 → push B | [A, B] |
+| 2 (A) | 3 (C), 4 (B) | 2 | — | [A, B] |
+| 3 (C) | 4 (B) | 1 | — | [A, B] |
+| 4 (B) | — | 0 | — | [A, B] |
+
+Total: 4 + 3 + 2 + 1 = **10 comparaciones**. Con n ventas: (n−1) + (n−2) + … + 1 = **n(n−1)/2**, que es
+O(n²) (al quitar la constante ½ y el término menor).
+
+### Tiempos medidos (`node src/medirRecurrentes.js`, Node 22, este equipo)
+
+| n | tiempo | comparaciones n(n−1)/2 | factor vs. n anterior |
+|---|---|---|---|
+| 1.000 | ~6 ms | 499.500 | — |
+| 2.000 | ~14 ms | 1.999.000 | ×2,4 |
+| 4.000 | ~51 ms | 7.998.000 | ×3,7 |
+| 8.000 | ~195 ms | 31.996.000 | ×3,9 |
+| 16.000 | ~1.180 ms | 127.992.000 | ×6,0 |
+
+### Análisis
+
+Cada vez que n se duplica, el tiempo se multiplica aproximadamente **por 4** (×3,7 y ×3,9 en los saltos
+medios), que es exactamente lo que predice O(n²): (2n)² = 4n². En los tamaños pequeños el factor es menor
+porque pesan los costos fijos (arranque del motor de JavaScript); en el último salto es mayor que 4 por el
+costo oculto de `includes` (ver abajo).
+
+### Estimación
+
+Desde la medición de 16.000 ventas (1,18 s) y crecimiento cuadrático, t(n) ≈ 1,18 s × (n / 16.000)²:
+
+- **100.000 ventas** → 1,18 × (6,25)² ≈ **46 s**. Como es menos de 2 minutos, se ejecutó: tardó **48,9 s** (estimación muy cercana).
+- **1.000.000 de ventas** → 1,18 × (62,5)² ≈ 4.600 s ≈ **1,3 horas**.
+
+### Costo oculto: `recurrentes.includes`
+
+`includes` también recorre el arreglo `recurrentes` de principio a fin. Se ejecuta cada vez que dos ventas
+tienen el mismo cliente. Si hay r clientes recurrentes, cada `includes` cuesta hasta O(r). En el peor caso
+(muchas coincidencias y r proporcional a n, como en el generador, donde hay n/3 clientes), el trabajo total
+puede llegar a O(n² · r) → O(n³) en el peor caso teórico. En la práctica `includes` solo se evalúa cuando
+hay coincidencia (por el `&&`), por eso el tiempo sigue cerca de n², pero explica por qué el último salto
+fue ×6 y no ×4: al crecer n crece también la lista `recurrentes` que hay que revisar.
+
+### Conclusión para la gerente
+
+El reporte revisa cada venta contra todas las demás para saber si ese cliente ya había comprado. Es como
+si, para cada factura del año, alguien leyera una por una todas las otras facturas. Por eso, cuando las
+ventas se duplican, el trabajo no se duplica: se multiplica por cuatro. Con 16.000 ventas tarda un segundo,
+con 100.000 casi un minuto y con un millón tardaría más de una hora. El problema no es el computador sino
+la forma de buscar; se puede arreglar anotando los clientes ya vistos para no volver a buscarlos.
