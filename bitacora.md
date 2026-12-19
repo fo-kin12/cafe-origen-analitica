@@ -187,3 +187,48 @@ y se comprueba que el motor no los tiene.
 | Corrección | `ticketPromedio` cuenta solo ventas con `cantidad > 0` y devuelve 0 si no hay ninguna. El reporte muestra "Sin ventas registradas" para un día vacío |
 
 Verificación final: el texto completo del reporte no contiene `NaN`, `undefined` ni ciudades duplicadas.
+
+## MiniReto 5 · ¿Cuánto cuesta cada reporte?
+
+### Herramientas
+
+- `src/generador.js` → `generarVentas(n)`: n ventas con la estructura del Día 1 (id, fecha, cliente, producto,
+  ciudad, cantidad, precio). Productos y precios de una lista fija de 8, 6 ciudades, cantidad entre 1 y 5,
+  fecha de septiembre y cliente al azar entre `n/3` códigos distintos.
+- `src/instrumentadas.js` → versiones de `totalVendido`, `ventaMayor`, `totalPorCiudad` y `primeraVenta` que
+  reciben un objeto `contador` (se pasa **por referencia**, así la función puede sumarle aunque no lo devuelva)
+  y suman 1 por cada elemento visitado y por cada comparación o búsqueda de clave.
+
+Conteo usado: `totalVendido` = 1 visita por venta; `ventaMayor` = 1 visita + 1 comparación por venta;
+`totalPorCiudad` = 1 visita + 1 acceso a la clave del diccionario por venta; `primeraVenta` = 1 acceso.
+
+### Predicción (antes de medir)
+
+| Función | Si n se multiplica por 10, las operaciones… | Razón |
+|---|---|---|
+| `primeraVenta` | no cambian (×1) | solo mira la posición 0 |
+| `totalVendido` | se multiplican por 10 | un ciclo que visita cada venta una vez |
+| `ventaMayor` | se multiplican por 10 | un ciclo con una comparación por venta |
+| `totalPorCiudad` | se multiplican por 10 | un ciclo; acceder a una clave del objeto no depende de n |
+
+### Resultados (`node src/medir.js`)
+
+| n | primeraVenta | totalVendido | ventaMayor | totalPorCiudad |
+|---|---|---|---|---|
+| 100 | 1 | 100 | 200 | 200 |
+| 1.000 | 1 | 1.000 | 2.000 | 2.000 |
+| 10.000 | 1 | 10.000 | 20.000 | 20.000 |
+| 100.000 | 1 | 100.000 | 200.000 | 200.000 |
+
+Factor de crecimiento en cada salto ×10 de n: `primeraVenta` ×1,0 y las otras tres ×10,0. **Las predicciones se cumplen.**
+
+### Clasificación Big O
+
+| Función | Big O | Justificación con el código | Justificación con los números |
+|---|---|---|---|
+| `primeraVenta` | **O(1)** | un acceso `ventas[0]`, sin ciclos | siempre 1 operación |
+| `totalVendido` | **O(n)** | un `for...of` sin ciclos internos | n operaciones |
+| `ventaMayor` | **O(n)** | un `for...of` con una comparación por vuelta | 2n operaciones; el 2 es una constante → O(n) |
+| `totalPorCiudad` | **O(n)** | un recorrido; leer/escribir una clave del objeto es O(1) en promedio | 2n operaciones → O(n) |
+
+Ninguna de estas funciones es O(n²): no hay ciclos anidados.

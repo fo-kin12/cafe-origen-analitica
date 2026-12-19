@@ -9,7 +9,9 @@
     "verificar": "node src/verificar.js",
     "agrupaciones": "node pruebas/agrupaciones.js",
     "reporte": "node src/reporte.js",
-    "depuracion": "node pruebas/depuracion.js"
+    "depuracion": "node pruebas/depuracion.js",
+    "medir": "node src/medir.js",
+    "generador": "node pruebas/generador.js"
   },
   "license": "MIT"
 }
