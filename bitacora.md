@@ -423,3 +423,58 @@ distintos). Con el generador hay ≈ n/3 clientes: para 100.000 ventas son ≈ 3
 unos pocos MB. La versión original también usaba O(n) (el arreglo `recurrentes`), así que en la práctica el
 costo extra es pequeño comparado con pasar de minutos a milisegundos. La versión con `Map` guarda además
 el número de compras de cada cliente, que sirve para otros reportes (clientes frecuentes, cupones).
+
+## MiniReto 10 · Combos de regalo y frecuencias
+
+### `comboRegalo(catalogo, valor)` — patrón del complemento
+
+- **Fuerza bruta** (`comboRegaloBruto`): probar todos los pares i < j → n(n−1)/2 sumas → **O(n²)** tiempo, O(1) espacio.
+- **Optimizada** (`comboRegalo`): un `Map` precio → producto con lo ya visto. Para cada producto calculo
+  `complemento = valor − precio` y pregunto si ya está en el mapa (O(1)). Si está, devuelvo el par; si no,
+  guardo el precio actual. Un solo recorrido → **O(n)** tiempo, O(n) espacio.
+  Como solo busca entre los productos *anteriores*, nunca combina un producto consigo mismo
+  (84.000 = 2 × 42.000 → null).
+
+Traza para 87.000:
+
+| Producto | precio | complemento (87.000 − precio) | ¿está en el mapa? | mapa después |
+|---|---|---|---|---|
+| Origen Nariño 250 g | 26.000 | 61.000 | no (mapa vacío) | {26.000} |
+| Origen Huila 500 g | 42.000 | 45.000 | no | {26.000, 42.000} |
+| Origen Sierra 500 g | 45.000 | 42.000 | **sí → Origen Huila 500 g** | — se detiene |
+
+Resultado: **Origen Huila 500 g + Origen Sierra 500 g** = 87.000 ✅ (revisó 3 de 8 productos).
+
+Pruebas: 87.000 → Huila 500 g + Sierra 500 g · 61.000 → Nariño 250 g + Taza de cerámica · 10.000 → `null`.
+Además se compara con la fuerza bruta en 7 valores (misma existencia y misma suma).
+
+### `productoEstrellaPorCiudad(ventas)` — conteo de frecuencias
+
+Un `Map` ciudad (normalizada) → `Map` producto → veces que aparece. Luego, para cada ciudad, el producto con
+más apariciones. Solo cuenta ventas válidas (cantidad > 0, decisión del MiniReto 1).
+
+**Regla de desempate:** si dos productos empatan, gana el que **apareció primero** en las ventas de esa
+ciudad (el `Map` conserva el orden de inserción y solo se reemplaza el mejor con un conteo *estrictamente* mayor).
+
+| Ciudad | Estrella | Veces | Nota |
+|---|---|---|---|
+| Medellín | Origen Huila 500 g | 2 | |
+| Bogotá | Origen Nariño 250 g | 3 | |
+| Cali | Prensa francesa | 1 | empate con Sierra 500 g (1); Prensa apareció primero (id 3). La venta id 8 (cantidad 0) no cuenta |
+| Pereira | Origen Huila 500 g | 1 | única venta |
+
+### `primerClienteUnico(ventas)` — dos recorridos y un Map
+
+1. Primer recorrido: `comprasPorCliente` cuenta compras por cliente en un `Map`.
+2. Segundo recorrido, en el orden de las ventas: el primer cliente cuyo conteo es 1.
+
+Día 1: C01 (3), C02 (2), C03 (2), C01, **C04 (1)** → **C04** ✅. Sin clientes únicos o arreglo vacío → `null`.
+
+### Complejidad
+
+| Función | Tiempo | Espacio | Justificación |
+|---|---|---|---|
+| `comboRegaloBruto` | O(n²) | O(1) | dos ciclos anidados |
+| `comboRegalo` | **O(n)** | O(n) | un recorrido; `get`/`set` del Map en O(1) |
+| `productoEstrellaPorCiudad` | **O(n)** | O(c · p) ≤ O(n) | un recorrido para contar + un recorrido de los conteos (a lo sumo n entradas) |
+| `primerClienteUnico` | **O(n)** | O(n) | dos recorridos (O(2n) = O(n)) + Map de clientes |

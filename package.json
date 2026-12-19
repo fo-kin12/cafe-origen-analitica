@@ -17,7 +17,8 @@
     "memoria": "node pruebas/memoria.js",
     "rendimiento": "node src/rendimiento.js",
     "medir:optimizacion": "node src/medirOptimizacion.js",
-    "optimizacion": "node pruebas/optimizacion.js"
+    "optimizacion": "node pruebas/optimizacion.js",
+    "estrategias": "node pruebas/estrategias.js"
   },
   "license": "MIT"
 }

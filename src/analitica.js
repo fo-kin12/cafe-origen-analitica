@@ -177,7 +177,41 @@ function clientesRecurrentesMap(ventas) {
   return recurrentes;
 }
 
+function productoEstrellaPorCiudad(ventas) {
+  const conteo = new Map();
+  for (const venta of ventas) {
+    if (venta.cantidad <= 0) continue;
+    const ciudad = nombreCiudad(venta.ciudad);
+    if (!conteo.has(ciudad)) conteo.set(ciudad, new Map());
+    const productos = conteo.get(ciudad);
+    productos.set(venta.producto, (productos.get(venta.producto) || 0) + 1);
+  }
+  const estrellas = {};
+  for (const [ciudad, productos] of conteo) {
+    let mejor = null;
+    let maximo = 0;
+    for (const [producto, veces] of productos) {
+      if (veces > maximo) {
+        mejor = producto;
+        maximo = veces;
+      }
+    }
+    estrellas[ciudad] = { producto: mejor, veces: maximo };
+  }
+  return estrellas;
+}
+
+function primerClienteUnico(ventas) {
+  const compras = comprasPorCliente(ventas);
+  for (const venta of ventas) {
+    if (compras.get(venta.cliente) === 1) return venta.cliente;
+  }
+  return null;
+}
+
 module.exports = {
+  productoEstrellaPorCiudad,
+  primerClienteUnico,
   clientesRecurrentesSet,
   comprasPorCliente,
   clientesRecurrentesMap,
