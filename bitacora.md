@@ -121,3 +121,34 @@ Programa: registro id 10 ✅.
 - `ticketPromedio` = 985.000 / 11 ventas válidas = **$89.545,45**
 - Pruebas con muestra completa, un elemento y arreglo vacío: `node pruebas/indicadores.js`.
 - No se usan `map`, `filter` ni `reduce`: solo `for...of`.
+
+## MiniReto 3 · Del ciclo al método: rankings y agrupaciones
+
+### Las cinco preguntas aplicadas a cada función
+
+| Función | ¿Qué recorro? | ¿Qué filtro? | ¿Qué transformo? | ¿Qué acumulo? | ¿Cómo agrupo? |
+|---|---|---|---|---|---|
+| `totalVendidoM` | todas las ventas | nada | cada venta → su valor (`map(valorVenta)`) | suma de valores (`reduce`, inicia en 0) | no agrupa |
+| `unidadesVendidasM` | todas las ventas | nada | cada venta → `cantidad` | suma de cantidades (`reduce`, inicia en 0) | no agrupa |
+| `ventasPorCiudadM` | todas las ventas | las de la ciudad pedida, normalizada (`filter`) | cada venta → su valor | suma (`reduce`, 0) | no agrupa |
+| `totalPorCiudad` | todas las ventas | nada | ciudad → nombre normalizado ("medellín " → "Medellín") | suma de valores por ciudad | objeto diccionario: clave = ciudad normalizada |
+| `unidadesPorProducto` | todas las ventas | nada | cada venta → `cantidad` | suma de unidades por producto | diccionario: clave = producto |
+| `topProductosPorValor` | el diccionario producto → valor (`Object.entries`) | solo los k primeros (`slice(0, k)`) | par `[producto, valor]` → `{ producto, valor }` | valor por producto | diccionario por producto, luego se ordena una **copia** de mayor a menor |
+
+### Verificación ciclo vs. método (`node src/verificar.js`)
+
+Todos los pares (total, unidades, venta mayor, ticket, arreglo vacío y ventas por ciudad para las 4
+ciudades + una escrita con espacios + una inexistente) muestran **OK**.
+
+### Resultados
+
+- `totalPorCiudad` → `{ Medellín: 356.000, Bogotá: 276.000, Cali: 185.000, Pereira: 168.000 }` — 4 ciudades,
+  sin "Bogotá" duplicada gracias a `nombreCiudad` (trim + minúsculas + mayúscula inicial).
+- `unidadesPorProducto` → Huila 500 g: 7 · Nariño 250 g: 6 · Sierra 500 g: 5 · Prensa: 2 · Molino: 1.
+- `topProductosPorValor(ventas, 3)` → Huila 500 g $294.000 · Sierra 500 g $225.000 · Prensa francesa $190.000.
+
+### ¿Por qué no se modifica `ventas`?
+
+`sort` ordena **en el mismo arreglo**. Por eso nunca se ordena `ventas`: se ordena el arreglo nuevo que
+crean `Object.entries(...).map(...)`. `map`, `filter` y `reduce` no modifican el arreglo original.
+`pruebas/agrupaciones.js` verifica que el orden de los ids sigue siendo 1…12 después de llamar a todo.

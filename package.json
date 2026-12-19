@@ -5,7 +5,9 @@
   "main": "src/analitica.js",
   "scripts": {
     "explorar": "node src/explorar.js",
-    "indicadores": "node pruebas/indicadores.js"
+    "indicadores": "node pruebas/indicadores.js",
+    "verificar": "node src/verificar.js",
+    "agrupaciones": "node pruebas/agrupaciones.js"
   },
   "license": "MIT"
 }
