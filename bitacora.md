@@ -544,3 +544,36 @@ La prueba compara además 251 presupuestos contra la fuerza bruta: nunca supera 
 | `mejorSemanaBruta` | O(n · k) | O(1) | un ciclo interno de k por cada inicio |
 | `mejorSemana` | **O(n)** | O(1) | cada día entra una vez y sale una vez |
 | `parMasCercano` | **O(n log n)** | O(n) | ordenar la copia cuesta O(n log n); los dos punteros solo O(n) (cada paso mueve uno de los dos). El orden domina: O(n log n + n) = O(n log n). La copia ordenada ocupa O(n) |
+
+## MiniReto 12 · Analítica Café Origen v1.0: lanzamiento
+
+- `src/reporte.js` usa las versiones optimizadas y agrega 5 secciones: clientes recurrentes (con `Set`,
+  más los 5 clientes que más compran), producto estrella por ciudad, combo sugerido para la tarjeta de
+  $87.000, cliente para cupón y mejor semana de septiembre.
+- `node src/reporte.js` usa la muestra real; `node src/reporte.js 100000` genera n ventas (`process.argv`).
+  Con 100.000 ventas todo el reporte (generar + calcular + imprimir) tarda ≈ 0,3 s (límite: 5 s).
+- `RENDIMIENTO.md` tiene la tabla completa con las funciones nuevas y la comparación v0.1 vs. v1.0
+  medida con `node src/compararVersiones.js` (≈ 49 s → 0,13 s con 100.000 ventas frente al reporte con
+  clientes recurrentes sin optimizar).
+- Ninguna función del reporte final es O(n²).
+- `pruebas/todo.js` revisa todo el motor (OK/FALLA) e incluye el límite de 5 s con 100.000 ventas.
+
+### Cierre de la semana: resumen de los 12 MiniRetos
+
+| # | MiniReto | Qué construí | Estrategia aplicada |
+|---|---|---|---|
+| 1 | Primer tueste | Arreglo de 12 ventas tal como vienen, exploración, diccionario de datos y 5 casos borde | Mirar los datos antes de calcular: ciudades mal escritas, cantidad 0, clientes repetidos |
+| 2 | Los números del día | `valorVenta`, total, unidades, venta mayor, ticket promedio y ventas por ciudad con `for...of` | Patrones contador, acumulador y máximo; normalizar textos; decidir qué devolver con `[]` |
+| 3 | Del ciclo al método | Versiones con `map`/`filter`/`reduce`, `totalPorCiudad`, `unidadesPorProducto`, top k y `verificar.js` | Objetos como diccionarios; copiar antes de ordenar; demostrar equivalencia ciclo = método |
+| 4 | Analítica v0.1 | Reporte por consola en pesos colombianos y resumen por día | Depuración sistemática: síntoma → entrada → hipótesis → prueba → causa → corrección |
+| 5 | ¿Cuánto cuesta cada reporte? | Generador de n ventas, funciones instrumentadas y tabla de operaciones | Predecir y luego medir: O(1) no crece, O(n) crece ×10 cuando n crece ×10 |
+| 6 | El reporte que se volvió lento | Diagnóstico de clientes recurrentes: traza, tiempos duplicando n, estimaciones | Reconocer O(n²) por ciclos anidados (tiempo ×4 al duplicar n) y el costo oculto de `includes` |
+| 7 | Tiempo, memoria y cadenas | Cadena de métodos vs. una pasada; complejidad espacial de todo el motor | O(4n) = O(n), pero la memoria importa: se eligió la versión de una pasada |
+| 8 | Analítica v0.2 | `RENDIMIENTO.md` con clasificación, proyección a 1.000.000, riesgos y plan | Priorizar por orden de crecimiento; identificar el trabajo repetido antes de optimizar |
+| 9 | Clientes recurrentes en tiempo lineal | Versiones con `Set` y con `Map` | Guardar lo ya visto en una estructura con búsqueda O(1): O(n²) → O(n) pagando memoria O(n) |
+| 10 | Combos y frecuencias | `comboRegalo`, producto estrella por ciudad, primer cliente único | Patrón del complemento y conteo de frecuencias con `Map` |
+| 11 | Mejor racha y presupuesto | `mejorSemana` y `parMasCercano` | Ventana deslizante (sumar el que entra y restar el que sale) y dos punteros sobre datos ordenados |
+| 12 | Analítica v1.0 | Reporte final con 9 secciones, opción de n ventas, comparación de versiones, README de producto | Integrar solo versiones lineales y demostrar la mejora con mediciones reales |
+
+**Idea central de la semana**: primero que funcione y sea correcto (Día 1), luego medir para saber dónde está
+el problema (Día 2) y solo entonces optimizar con la estrategia que corresponde al trabajo repetido (Día 3).

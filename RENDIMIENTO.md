@@ -1,4 +1,4 @@
-# Informe de rendimiento · Motor de analítica Café Origen v0.2
+# Informe de rendimiento · Motor de analítica Café Origen v1.0
 
 Documento técnico para el marketplace. Todas las cifras salen de mediciones reales hechas con el
 generador de datos (`src/generador.js`) en Node 22. Para reproducirlas:
@@ -7,6 +7,8 @@ generador de datos (`src/generador.js`) en Node 22. Para reproducirlas:
 node src/rendimiento.js          # tiempo por función con 10.000 ventas + proyección a 1.000.000
 node src/medir.js                # operaciones contadas (MiniReto 5)
 node src/medirRecurrentes.js     # tiempos de clientes recurrentes duplicando n (MiniReto 6)
+node src/medirOptimizacion.js    # original vs. Set y Map (MiniReto 9)
+node src/compararVersiones.js    # reporte v0.1 vs. v1.0 (MiniReto 12)
 ```
 
 Los tiempos varían un poco entre ejecuciones y equipos; lo importante es el orden de magnitud y cómo crecen.
@@ -35,6 +37,16 @@ n = número de ventas. c, p = número de ciudades / productos distintos (en el p
 | `clientesRecurrentes` | clientes con más de una compra | **O(n²)** (peor caso aún mayor por `includes`) | O(n) | dos ciclos anidados: n(n−1)/2 comparaciones, más `includes` sobre `recurrentes` | **228 ms** |
 | `totalCiudadCadena` | total de una ciudad con map/filter/map/reduce | O(n) | O(n) | 4 recorridos (O(4n) = O(n)), 3 arreglos intermedios | 0,76 ms |
 | `totalCiudadUnaPasada` (`totalCiudad`) | total de una ciudad en un recorrido | O(n) | O(1) | un `for...of` sin arreglos nuevos | 0,29 ms |
+| `clientesRecurrentesSet` | clientes con más de una compra | **O(n)** | O(n) | un recorrido; `Set.has`/`add` en O(1) | 2,7 ms |
+| `comprasPorCliente` | compras por cliente | O(n) | O(n) | un recorrido; `Map.get`/`set` en O(1) | — |
+| `clientesRecurrentesMap` | recurrentes a partir del Map | **O(n)** | O(n) | conteo O(n) + recorrido del Map (≤ n entradas) | 3,9 ms |
+| `productoEstrellaPorCiudad` | producto más frecuente de cada ciudad | O(n) | O(c · p) ≤ O(n) | conteo de frecuencias con Map de Maps | — |
+| `primerClienteUnico` | primer cliente con una sola compra | O(n) | O(n) | dos recorridos + Map | — |
+| `comboRegaloBruto` | par de productos que suman un valor | O(m²) | O(1) | todos los pares del catálogo (m productos) | — |
+| `comboRegalo` | igual con patrón del complemento | O(m) | O(m) | un recorrido; Map precio → producto | — |
+| `mejorSemanaBruta` | mejor bloque de k días | O(n · k) | O(1) | suma cada ventana desde cero | ≈ 3 ms (100.000 días, k = 7) |
+| `mejorSemana` | igual con ventana deslizante | O(n) | O(1) | entra un día y sale otro en cada paso | ≈ 1,5 ms (100.000 días) |
+| `parMasCercano` | par más caro que cabe en el presupuesto | O(m log m) | O(m) | ordenar una copia + dos punteros O(m) | — |
 
 ## Proyección para 1.000.000 de ventas
 
@@ -82,6 +94,21 @@ el **tiempo medido** y la **memoria adicional** que exigen.
 - **Costo esperado:** tiempo O(n) en lugar de O(n²); memoria adicional O(n) (un registro por cliente distinto).
   Con 100.000 ventas debería pasar de ~49 s a unos pocos milisegundos.
 - Se implementa en el MiniReto 9.
+
+## Comparación v0.1 vs. v1.0 (MiniReto 12)
+
+`node src/compararVersiones.js` — tiempo de construir todo el reporte (sin contar la impresión):
+
+| n | v0.1 (4 secciones) | v0.2 con clientes recurrentes O(n²) | v1.0 (9 secciones, optimizado) |
+|---|---|---|---|
+| 10.000 | ≈ 23–33 ms | ≈ 315 ms | ≈ 14–16 ms |
+| 100.000 | ≈ 52 ms | ≈ 49.000 ms (medido en el MiniReto 6) | ≈ 120–133 ms |
+
+- La v1.0 tiene **más del doble de secciones** que la v0.1 y aun así tarda del mismo orden: todas sus funciones son O(n) u O(m log m) sobre el catálogo.
+- Frente al reporte con clientes recurrentes sin optimizar, la v1.0 es ≈ **20 veces** más rápida con 10.000 ventas y ≈ **370 veces** con 100.000 (49 s → 0,13 s).
+- En 10.000 la v0.1 aparece más lenta que la v1.0 porque se ejecuta primero y paga el calentamiento del motor de JavaScript.
+- `node src/reporte.js 100000` (generar datos + reporte + imprimir) tarda ≈ 0,3 s en total, muy por debajo del límite de 5 s.
+- **Ninguna función del reporte final es O(n²)**: la única cuadrática (`clientesRecurrentes`) se reemplazó por `clientesRecurrentesSet`.
 
 ## Revisión de un compañero
 
