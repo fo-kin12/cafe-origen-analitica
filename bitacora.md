@@ -478,3 +478,69 @@ Día 1: C01 (3), C02 (2), C03 (2), C01, **C04 (1)** → **C04** ✅. Sin cliente
 | `comboRegalo` | **O(n)** | O(n) | un recorrido; `get`/`set` del Map en O(1) |
 | `productoEstrellaPorCiudad` | **O(n)** | O(c · p) ≤ O(n) | un recorrido para contar + un recorrido de los conteos (a lo sumo n entradas) |
 | `primerClienteUnico` | **O(n)** | O(n) | dos recorridos (O(2n) = O(n)) + Map de clientes |
+
+## MiniReto 11 · La mejor racha y el presupuesto exacto
+
+### Mejor semana: ventana deslizante
+
+- **Fuerza bruta** (`mejorSemanaBruta`): para cada inicio posible suma k días desde cero →
+  (n − k + 1) · k sumas → **O(n · k)**; si k crece con n, se acerca a O(n²).
+- **Ventana deslizante** (`mejorSemana`): suma la primera ventana una vez y luego, en cada paso,
+  `ventana += día que entra − día que sale` → n sumas → **O(n)**, espacio O(1).
+  Devuelve `{ total, inicio }` (inicio en índice desde 0; el día del mes es inicio + 1). Si k > días → `null`.
+
+Las tres primeras posiciones de la ventana (k = 7, totales en miles):
+
+```
+días:   320 410 280 390 510 620 700 | 300 290 450 ...
+pos 0: [320 410 280 390 510 620 700]                    = 3.230
+pos 1:     [410 280 390 510 620 700 300]                = 3.230 − 320 + 300 = 3.210
+pos 2:         [280 390 510 620 700 300 290]            = 3.210 − 410 + 290 = 3.090
+```
+
+**Mejor semana de septiembre: del día 24 al 30, total 3.670 mil** ($3.670.000).
+Coincide con la fuerza bruta en septiembre y en 100.000 días al azar (`node pruebas/ventanas.js`).
+
+Tiempos con 100.000 días al azar:
+
+| k | Fuerza bruta | Ventana deslizante |
+|---|---|---|
+| 7 | ≈ 3 ms | ≈ 1,5 ms |
+| 30 | ≈ 4 ms | ≈ 0,5 ms |
+| 365 | ≈ 36 ms | ≈ 0,5 ms |
+
+Con k = 7 la diferencia es pequeña (la fuerza bruta solo hace 7 veces más sumas), pero crece con k: la
+ventana no depende de k.
+
+### Presupuesto: dos punteros
+
+`parMasCercano(catalogo, presupuesto)`: ordena una **copia** del catálogo por precio (no modifica el original),
+pone un puntero en el más barato (`izq`) y otro en el más caro (`der`):
+
+- si la suma **cabe** en el presupuesto, es candidata; para intentar acercarse más hay que subir la suma → `izq++`;
+- si la suma **se pasa**, hay que bajarla → `der--`;
+- si es exacta, se detiene.
+
+Traza para 100.000 (precios ordenados: 18, 26, 35, 42, 45, 79, 95, 120 mil):
+
+| izq | der | suma | ¿cabe? | mejor | movimiento y por qué |
+|---|---|---|---|---|---|
+| Filtros 18.000 | Molino 120.000 | 138.000 | no | — | `der--`: con el más barato ya se pasa, el Molino no sirve con nadie |
+| Filtros 18.000 | Prensa 95.000 | 113.000 | no | — | `der--`: igual con la Prensa |
+| Filtros 18.000 | Huila 1 kg 79.000 | 97.000 | sí | **97.000** | `izq++`: cabe; para acercarse a 100.000 hay que subir el menor |
+| Nariño 26.000 | Huila 1 kg 79.000 | 105.000 | no | 97.000 | `der--`: se pasa |
+| Nariño 26.000 | Sierra 45.000 | 71.000 | sí | 97.000 | `izq++` |
+| Taza 35.000 | Sierra 45.000 | 80.000 | sí | 97.000 | `izq++` |
+| Huila 500 g 42.000 | Sierra 45.000 | 87.000 | sí | 97.000 | `izq++` → los punteros se cruzan, fin |
+
+Resultado: **Filtros de papel x100 + Origen Huila 1 kg = $97.000** (nunca supera 100.000).
+140.000 → Origen Sierra 500 g + Prensa francesa = **$140.000** exacto. 40.000 → **null** (el par más barato cuesta 44.000).
+La prueba compara además 251 presupuestos contra la fuerza bruta: nunca supera y siempre coincide.
+
+### Complejidad
+
+| Función | Tiempo | Espacio | Justificación |
+|---|---|---|---|
+| `mejorSemanaBruta` | O(n · k) | O(1) | un ciclo interno de k por cada inicio |
+| `mejorSemana` | **O(n)** | O(1) | cada día entra una vez y sale una vez |
+| `parMasCercano` | **O(n log n)** | O(n) | ordenar la copia cuesta O(n log n); los dos punteros solo O(n) (cada paso mueve uno de los dos). El orden domina: O(n log n + n) = O(n log n). La copia ordenada ocupa O(n) |

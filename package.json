@@ -18,7 +18,8 @@
     "rendimiento": "node src/rendimiento.js",
     "medir:optimizacion": "node src/medirOptimizacion.js",
     "optimizacion": "node pruebas/optimizacion.js",
-    "estrategias": "node pruebas/estrategias.js"
+    "estrategias": "node pruebas/estrategias.js",
+    "ventanas": "node pruebas/ventanas.js"
   },
   "license": "MIT"
 }
