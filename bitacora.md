@@ -379,3 +379,47 @@ Se creó `RENDIMIENTO.md` con:
 | Compañero | Observación | Respuesta / cambio realizado |
 |---|---|---|
 | _(nombre)_ | _(qué te dijo)_ | _(qué respondiste o qué cambiaste en el informe)_ |
+
+## MiniReto 9 · Clientes recurrentes en tiempo lineal
+
+### Método de resolución
+
+1. **Entender**
+   - Entrada: arreglo de ventas (cada una con `cliente`).
+   - Salida: lista de clientes que aparecen en **más de una** venta, cada uno **una sola vez**.
+   - Restricciones: responder en menos de 1 s con 100.000 ventas; el orden de la salida no importa.
+2. **Ejemplos y casos borde**
+   - Día 1 → C01 (3 compras), C02 (2), C03 (2) → `[C01, C02, C03]`.
+   - `[]` → `[]`. Todos distintos → `[]`.
+   - Un cliente con 3 compras → aparece una sola vez (no tres).
+   - Una venta con cantidad 0 cuenta como compra registrada (la función original también la cuenta).
+3. **Fuerza bruta** (la versión original): comparar cada venta con todas las siguientes → n(n−1)/2
+   comparaciones + `includes` → **O(n²)** en tiempo, O(n) en espacio. Con 100.000 ventas: ≈ 49 s.
+4. **Idea de optimización**: el trabajo repetido es volver a preguntar "¿este cliente ya apareció?" recorriendo
+   todo. Si guardo los clientes **ya vistos** en un `Set`, esa pregunta cuesta O(1). Un solo recorrido:
+   si el cliente ya está en `vistos`, es recurrente (lo agrego a otro `Set`, que evita duplicados); si no, lo
+   anoto en `vistos`. Variante: contar compras por cliente en un `Map` y quedarme con los que tienen > 1.
+5. **Implementar**: `clientesRecurrentesSet`, `comprasPorCliente` (Map cliente → compras) y `clientesRecurrentesMap`.
+6. **Probar**: `node pruebas/optimizacion.js` compara las tres versiones **ordenando** los resultados (el orden
+   de salida puede cambiar), con los datos del Día 1 y con 5.000 ventas generadas → todas coinciden.
+
+### Tabla comparativa (`node src/medirOptimizacion.js`)
+
+| n | Original O(n²) | Set O(n) | Map O(n) |
+|---|---|---|---|
+| 1.000 | 5,4 ms | 0,3 ms | 0,4 ms |
+| 10.000 | 327 ms | 2,7 ms | 3,9 ms |
+| 100.000 | ≈ 49 s (medido en el MiniReto 6, no se repite) | 25,8 ms | 25,2 ms |
+
+- La original crece ×60 de 1.000 a 10.000 (cuadrático: se esperaría ×100; con tamaños pequeños pesan los costos fijos).
+- Set y Map crecen ≈ ×10 en cada salto de ×10: **lineal**.
+- Con 100.000 ventas pasamos de ≈ 49 s a ≈ 25 ms: unas **1.900 veces más rápido**, muy por debajo del límite de 1 s.
+
+### Intercambio tiempo ↔ memoria
+
+La nueva solución compra velocidad con memoria: `vistos` guarda un registro por cliente distinto y
+`recurrentes` otro por cliente recurrente → memoria adicional **O(n)** en el peor caso (todos los clientes
+distintos). Con el generador hay ≈ n/3 clientes: para 100.000 ventas son ≈ 33.000 textos cortos en el `Set`,
+unos pocos MB. La versión original también usaba O(n) (el arreglo `recurrentes`), así que en la práctica el
+costo extra es pequeño comparado con pasar de minutos a milisegundos. La versión con `Map` guarda además
+el número de compras de cada cliente, que sirve para otros reportes (clientes frecuentes, cupones).

@@ -15,7 +15,9 @@
     "medir:recurrentes": "node src/medirRecurrentes.js",
     "recurrentes": "node pruebas/recurrentes.js",
     "memoria": "node pruebas/memoria.js",
-    "rendimiento": "node src/rendimiento.js"
+    "rendimiento": "node src/rendimiento.js",
+    "medir:optimizacion": "node src/medirOptimizacion.js",
+    "optimizacion": "node pruebas/optimizacion.js"
   },
   "license": "MIT"
 }
