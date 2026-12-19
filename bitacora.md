@@ -350,3 +350,32 @@ Queda **`totalCiudadUnaPasada`** (exportada como `totalCiudad`).
 - *Legibilidad*: la cadena se lee como una receta y es muy clara, pero el ciclo de una pasada tiene 5 líneas y
   sigue siendo fácil de entender. La pérdida de legibilidad es pequeña; la ganancia en recursos crece con los datos.
 - Las versiones con métodos (`...M`) se conservan porque sirven para demostrar que dan lo mismo (`verificar.js`).
+
+## MiniReto 8 · Analítica v0.2: el informe de rendimiento
+
+Se creó `RENDIMIENTO.md` con:
+
+- La tabla de todas las funciones del motor (Día 1, clientes recurrentes y las dos versiones de `totalCiudad`)
+  con complejidad temporal, espacial, justificación desde el código y tiempo medido con 10.000 ventas
+  (`node src/rendimiento.js`).
+- **Proyección** a 1.000.000 de ventas: ×100 para las lineales, ×10.000 para la cuadrática. Clientes
+  recurrentes: entre 38 min y 1,3 h según el punto de partida; se toma la conservadora (más de una hora).
+- **Riesgos** ordenados: clientes recurrentes primero (O(n²), ya incumple el requisito de 1 s con 100.000).
+- **Plan de optimización**: el trabajo repetido es volver a buscar el mismo cliente en todo el arreglo;
+  la información que conviene guardar son los clientes ya vistos, en un `Set`/`Map` con búsqueda O(1).
+
+### Conclusiones del día
+
+- Las funciones del Día 1 son todas lineales: el motor escala bien… excepto por un solo reporte.
+- Las mediciones confirmaron las predicciones (×10 al multiplicar n por 10; ×4 al duplicar n en la cuadrática).
+- Big O ignora constantes, pero el reloj no: la cadena de métodos es O(n) y aun así ≈3–5 veces más lenta y
+  con memoria O(n). Para el servidor del marketplace se prefirió la versión de una pasada.
+
+### Revisión de un compañero
+
+> **Pendiente para el coder:** este paso exige que una persona real del grupo revise `RENDIMIENTO.md`.
+> Pídeselo a un compañero y completa la tabla con su observación y tu respuesta (no la inventes).
+
+| Compañero | Observación | Respuesta / cambio realizado |
+|---|---|---|
+| _(nombre)_ | _(qué te dijo)_ | _(qué respondiste o qué cambiaste en el informe)_ |
