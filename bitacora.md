@@ -152,3 +152,38 @@ ciudades + una escrita con espacios + una inexistente) muestran **OK**.
 `sort` ordena **en el mismo arreglo**. Por eso nunca se ordena `ventas`: se ordena el arreglo nuevo que
 crean `Object.entries(...).map(...)`. `map`, `filter` y `reduce` no modifican el arreglo original.
 `pruebas/agrupaciones.js` verifica que el orden de los ids sigue siendo 1…12 después de llamar a todo.
+
+## MiniReto 4 · Analítica v0.1: el primer reporte
+
+`node src/reporte.js` muestra cuatro secciones (resumen general, ventas por ciudad, unidades por producto
+y top 3 por valor) con pesos en formato `es-CO`, más el resumen de un día con ventas (2026-09-03:
+$187.000 en 2 ventas) y de un día sin ventas (2026-09-07: mensaje "Sin ventas registradas", total $0).
+
+### Registro de depuración
+
+Los dos errores se reproducen con las versiones preliminares de la función en `pruebas/depuracion.js`
+y se comprueba que el motor no los tiene.
+
+**Error 1 · "Bogotá aparecía dos veces"**
+
+| Paso | Detalle |
+|---|---|
+| Síntoma | En "ventas por ciudad" aparecen dos filas de Bogotá (y también "Medellín" y "medellín ") |
+| Entrada que lo produce | La muestra completa: la venta id 6 tiene `"Bogotá "` (espacio al final) y la id 5 `"medellín "` |
+| Hipótesis | La agrupación usa `venta.ciudad` tal cual como clave del objeto; para JavaScript `"Bogotá"` y `"Bogotá "` son claves distintas |
+| Prueba realizada | Imprimir las claves con `JSON.stringify`, que muestra las comillas y deja ver el espacio: `"Medellín", "Bogotá", "Cali", "medellín ", "Bogotá ", "Pereira"` (6 grupos) |
+| Causa | Falta normalizar la ciudad antes de usarla como clave |
+| Corrección | `totalPorCiudad` agrupa con `nombreCiudad(v.ciudad)` (trim + minúsculas + mayúscula inicial) → 4 grupos. La prueba lo verifica |
+
+**Error 2 · "El ticket promedio daba NaN cuando filtraba un día sin ventas"**
+
+| Paso | Detalle |
+|---|---|
+| Síntoma | Resumen de un día sin ventas muestra `Ticket promedio: NaN` |
+| Entrada que lo produce | `ventasDelDia(ventas, "2026-09-07")` → `[]` |
+| Hipótesis | Se divide entre la cantidad de ventas, que es 0, y el total también es 0 |
+| Prueba realizada | `console.log(total, lista.length)` → `0 0`; en JavaScript `0 / 0` es `NaN` |
+| Causa | No se maneja el caso borde de cero ventas válidas (y además contaba la venta con cantidad 0 como válida) |
+| Corrección | `ticketPromedio` cuenta solo ventas con `cantidad > 0` y devuelve 0 si no hay ninguna. El reporte muestra "Sin ventas registradas" para un día vacío |
+
+Verificación final: el texto completo del reporte no contiene `NaN`, `undefined` ni ciudades duplicadas.

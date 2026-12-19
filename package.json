@@ -1,13 +1,15 @@
 {
   "name": "cafe-origen-analitica",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Motor de analítica de ventas de Café Origen (Algoritmia 2 · Semana 1 · Riwi)",
   "main": "src/analitica.js",
   "scripts": {
     "explorar": "node src/explorar.js",
     "indicadores": "node pruebas/indicadores.js",
     "verificar": "node src/verificar.js",
-    "agrupaciones": "node pruebas/agrupaciones.js"
+    "agrupaciones": "node pruebas/agrupaciones.js",
+    "reporte": "node src/reporte.js",
+    "depuracion": "node pruebas/depuracion.js"
   },
   "license": "MIT"
 }

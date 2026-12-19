@@ -106,7 +106,22 @@ function topProductosPorValor(ventas, k) {
     .slice(0, k);
 }
 
+const ventasDelDia = (ventas, fecha) => ventas.filter((v) => v.fecha === fecha);
+
+function resumenGeneral(ventas) {
+  return {
+    ventas: ventas.length,
+    validas: ventas.filter((v) => v.cantidad > 0).length,
+    total: totalVendido(ventas),
+    unidades: unidadesVendidas(ventas),
+    ticket: ticketPromedio(ventas),
+    mayor: ventaMayor(ventas),
+  };
+}
+
 module.exports = {
+  ventasDelDia,
+  resumenGeneral,
   normalizar,
   nombreCiudad,
   totalVendidoM,
